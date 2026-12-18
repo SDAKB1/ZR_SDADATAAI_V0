@@ -36,13 +36,17 @@ function systemFromEnv(prefix) {
   // SDADATAAI_SAP_SID (e.g. "BI7") is informational only here -- open-rfc
   // rejects sysid unless it's paired with mshost (message-server routing),
   // and this is a direct ashost connection.
+  // SDADATAAI_SAP_SAPROUTER (e.g. "/H/<router-host>/S/<router-port>/H/") is
+  // optional -- only needed when ashost sits behind a SAProuter hop.
+  const saprouter = process.env[`${prefix}_SAP_SAPROUTER`];
   return {
     ashost,
     sysnr: process.env[`${prefix}_SAP_SYSNR`] || '00',
     client: process.env[`${prefix}_SAP_CLIENT`],
     user: process.env[`${prefix}_SAP_USER`],
     passwd: process.env[`${prefix}_SAP_PASSWD`],
-    lang: process.env[`${prefix}_SAP_LANG`] || 'EN'
+    lang: process.env[`${prefix}_SAP_LANG`] || 'EN',
+    ...(saprouter ? { saprouter } : {})
   };
 }
 

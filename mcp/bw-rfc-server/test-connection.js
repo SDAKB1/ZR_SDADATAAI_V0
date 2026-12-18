@@ -18,6 +18,7 @@ async function main() {
   const client_ = process.env.SDADATAAI_SAP_CLIENT;
   const user = process.env.SDADATAAI_SAP_USER;
   const passwd = process.env.SDADATAAI_SAP_PASSWD;
+  const saprouter = process.env.SDADATAAI_SAP_SAPROUTER; // optional, e.g. "/H/<router-host>/S/<router-port>/H/"
 
   if (!ashost || !client_ || !user || !passwd) {
     console.error('Missing one of SDADATAAI_SAP_ASHOST / _CLIENT / _USER / _PASSWD env vars.');
@@ -26,8 +27,8 @@ async function main() {
 
   // open-rfc rejects sysid unless paired with mshost (message-server routing) --
   // with a direct ashost connection, sysid is informational only, not passed in.
-  console.log(`Connecting to ${ashost} (sysnr ${sysnr}, sysid ${sysid || '(none, informational only)'}, client ${client_})...`);
-  const client = new Client({ ashost, sysnr, client: client_, user, passwd, lang: 'EN' }, { timeout: 30 });
+  console.log(`Connecting to ${ashost} (sysnr ${sysnr}, sysid ${sysid || '(none, informational only)'}, client ${client_}${saprouter ? `, via saprouter ${saprouter}` : ''})...`);
+  const client = new Client({ ashost, sysnr, client: client_, user, passwd, lang: 'EN', ...(saprouter ? { saprouter } : {}) }, { timeout: 30 });
 
   await client.open();
   console.log('Connection opened.');
